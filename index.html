@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ateny — Plan zwiedzania</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f5f0eb;
+    color: #2c2c2c;
+    padding: 16px;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+  h1 {
+    font-size: 1.4rem;
+    text-align: center;
+    margin: 12px 0 4px;
+    color: #1a1a2e;
+  }
+  .subtitle {
+    text-align: center;
+    font-size: 0.85rem;
+    color: #666;
+    margin-bottom: 16px;
+  }
+  .progress-bar {
+    background: #ddd;
+    border-radius: 8px;
+    height: 10px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    background: linear-gradient(90deg, #2ecc71, #27ae60);
+    height: 100%;
+    border-radius: 8px;
+    transition: width 0.3s ease;
+  }
+  .progress-text {
+    text-align: center;
+    font-size: 0.8rem;
+    color: #666;
+    margin-top: -14px;
+    margin-bottom: 16px;
+  }
+  .day {
+    background: white;
+    border-radius: 14px;
+    margin-bottom: 16px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  .day-header {
+    padding: 14px 16px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    user-select: none;
+  }
+  .day-header h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: white;
+  }
+  .day-header .day-meta {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.85);
+    margin-top: 2px;
+  }
+  .day-header .arrow {
+    color: white;
+    font-size: 1.1rem;
+    transition: transform 0.2s;
+  }
+  .day.collapsed .arrow { transform: rotate(-90deg); }
+  .day-thu .day-header { background: linear-gradient(135deg, #667eea, #764ba2); }
+  .day-fri .day-header { background: linear-gradient(135deg, #f093fb, #f5576c); }
+  .day-sat .day-header { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+  .budget-header .day-header { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+
+  .day-content { padding: 0 16px 8px; }
+  .day.collapsed .day-content { display: none; }
+
+  .section-title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #999;
+    margin: 12px 0 6px;
+  }
+
+  .item {
+    display: flex;
+    align-items: flex-start;
+    padding: 10px 0;
+    border-bottom: 1px solid #f0f0f0;
+    gap: 12px;
+    cursor: pointer;
+  }
+  .item:last-child { border-bottom: none; }
+  .item input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+    cursor: pointer;
+    accent-color: #27ae60;
+    margin-top: 1px;
+  }
+  .item-body { flex: 1; }
+  .item-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #2c2c2c;
+    transition: color 0.2s;
+  }
+  .item-detail {
+    font-size: 0.8rem;
+    color: #888;
+    margin-top: 3px;
+    line-height: 1.4;
+  }
+  .item.checked .item-title {
+    text-decoration: line-through;
+    color: #bbb;
+  }
+  .item.checked .item-detail { color: #ccc; }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .badge-price { background: #fff3cd; color: #856404; }
+  .badge-metro { background: #cfe2ff; color: #084298; }
+  .badge-free { background: #d1e7dd; color: #0a3622; }
+  .badge-warn { background: #f8d7da; color: #842029; }
+
+  .budget-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    margin: 8px 0;
+  }
+  .budget-table td {
+    padding: 7px 4px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .budget-table td:last-child {
+    text-align: right;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .budget-total td {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #1a1a2e;
+    border-top: 2px solid #ddd;
+    border-bottom: none;
+  }
+
+  .tip {
+    background: #fff8e1;
+    border-left: 3px solid #ffc107;
+    padding: 8px 10px;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.8rem;
+    color: #555;
+    margin: 8px 0;
+    line-height: 1.5;
+  }
+
+  .reset-btn {
+    display: block;
+    width: 100%;
+    margin-top: 20px;
+    padding: 12px;
+    background: #f8d7da;
+    color: #842029;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<h1>🏛️ Ateny — Plan zwiedzania</h1>
+<p class="subtitle">Czwartek 21:00 → Sobota 23:00 · 2 osoby</p>
+
+<div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+<p class="progress-text" id="progressText">0 / 0 ukończonych</p>
+
+<!-- CZWARTEK -->
+<div class="day day-thu" id="day-thu">
+  <div class="day-header" onclick="toggleDay('day-thu')">
+    <div>
+      <h2>Czwartek — Transfer</h2>
+      <div class="day-meta">Przylot ~21:35 · Kolacja</div>
+    </div>
+    <span class="arrow">▾</span>
+  </div>
+  <div class="day-content">
+    <div class="section-title">Lotnisko → Hotel</div>
+
+    <div class="item" onclick="toggle(this)">
+      <input type="checkbox">
+      <div class="item-body">
+        <div class="item-title">Metro z lotniska</div>
+        <div class="item-detail">
+          M3 (niebieska): <b>Lotnisko → Syntagma</b> ~40 min<br>
+          Przesiadka M2 (czerwona): <b>Syntagma → Neos Kosmos</b><br>
+          <span class="badge badge-price">€10/os.</span> bilet lotniskowy
+        </div>
+      </div>
+    </div>
+
+    <div class="item" onclick="toggle(this)">
+      <input type="checkbox">
+      <div class="item-body">
+        <div class="item-title">Zameldowanie — Convo Syngrou Apartments</div>
+        <div class="item-detail">Szacowany przyjazd ~23:00</div>
+      </div>
+    </div>
+
+    <div class="section-title">Kolacja romantyczna</div>
+
+    <div class="item" onclick="toggle(this)">
+      <input type="checkbox">
+      <div class="item-body">
+        <div class="item-title">Couleur Locale 🌙</div>
+        <div class="item-detail">
+          📍 Normanou 3, Monastiraki · otwarte do 02:00<br>
+          Taras z widokiem na podświetlony Akropol<br>
+          Metro: <b>Neos Kosmos → Syntagma → Monastiraki</b> ~15 min<br>
+          <span class="badge badge-price">~€25–35 dla dwojga</span>
+          <span class="badge badge-warn">Rezerwacja!</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tip">💡 Jeśli będziecie zmęczeni po locie — zjedźcie kolację przy hotelu i zachowajcie siły na piątek.</div>
+  </div>
+</div>
+
+<!-- PIĄTEK -->
+<div class="day day-fri" id="day-fri">
+  <div class="day-header" onclick="toggleDay('day-fri')">
+    <div>
+      <h2>Piątek — Główny dzień</h2>
+      <div class="day-meta">Akropol · Muzea · Likawitos · Kolacja</div>
+    </div>
+    <span class="arrow">▾</span>
+  </div>
+  <div class="day-content">
+    <div class="section-title">Rano</div>
+
+    <div class="item" onclick="toggle(this)">
+      <input type="checkbox">
+      <div class="item-body">
+        <div class="item-title">Metro na Akropol</div>
+        <div class="item-detail">
+          M2 (czerwona): <b>Neos Kosmos → Akropoli</b> · 2 przystanki ~10 min<br>
+          <span class="badge badge-metro">€1,40/os.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" onclick="toggle(this)">
+      <input type="checkbox">
+      <div class="item-body">
+        <div class="item-title">Akropol + Partenon ⭐</div>
+        <div class="item-detail">
+          Wejście od 08:00 · ~2h<br>
+          <span class="badge badge-price">Unified Ticket €30/os.</span>
+          obejmuje 8 stanowisk, ważny 5 dni
+        </div>
+      </div>
+    </div>
+
+    <div class="item" onclick="toggle(this)">
+      <input type="checkbox">
+      <div class="item-body">
+        <div class="item-title">Muzeum Akropolu</div>
+        <div class="item-detail">
+          5 min pieszo od wzgórza · ~1,5h<br>
+          <span class="badge badge-price">€10/os.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">Południe</div>
+
+    <div class="item" onclick="toggle(this)">
+      <input type="checkbox">
+      <div class="item-body">
+        <div class="item-title">Lunch w Koukaki</div>
+        <div class="item-detail">
+          Lokalna dzielnica przy Muzeum Akropolu · mniej turystycznie<br>
+          <span class="badge badge-price">~€12–18/os.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">Popołudnie</div>
+
+    <div class="item" onclick="toggle(this)">
+      <input type="checkbox">
+      <div class="item-body">
+        <div class="item-title">Świątynia Zeusa Olimpijskiego + Łuk Hadriana</div>
+        <div class="item-detail">
+          15 min pieszo od Muzeum Akropolu<br>
+          <span class="badge badge-free">Wliczone w Unified Ticket</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" onclick="toggle(this)">
+      <input type="checkbox">
+      <div class="item-body">
+        <div class="item-title">Agora Ateńska + Świątynia Hefajstosa</div>
+        <div class="item-detail">
+          Metro: <b>Akropoli → Monastiraki</b> (M3, 1 przystanek) lub 15 min pieszo<br>
+          <span class="badge badge-free">Wliczone w Unified Ticket</span>
+          <span class="badge badge-metro">€1,40/os.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" onclick="toggle(this)">
+      <input type="checkbox">
+      <div class="item-body">
+        <div class="item-title">Spacer — Plaka + Monastiraki</div>
+        <div class="item-detail">Klimatyczne uliczki, sklepy z pamiątkami<br>
+          <span class="badge badge-free">Bezpłatny</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">Wieczór</div>
+
+    <div class="item" onclick="toggle(this)">
+      <input type="checkbox">
+      <div class="item-body">
+        <div class="item-title">Wzgórze Likawitos — zachód słońca 🌅</div>
+        <div class="item-detail">
+          Bolt/taksówka pod kolejkę ~€5 od Monastiraki<br>
+          <span class="badge badge-price">Kolejka €7/os.</span> w obie strony
+        </div>
+      </div>
+    </div>
+
+    <div class="item" onclick="toggle(this)">
+      <input type="checkbox">
+      <div class="item-body">
+        <div class="item-title">Kolacja — Strofi ⭐</div>
+        <div class="item-detail">
+          📍 Rovertou Galli 25, Koukaki<br>
+          Taras z widokiem na Akropol nocą<br>
+          Metro: <b>Monastiraki → Akropoli</b> lub Bolt<br>
+          <span class="badge badge-price">~€30–40/os.</span>
+          <span class="badge badge-warn">Rezerwacja!</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SOBOTA -->
+<div class="day day-sat" id="day-sat">
+  <div class="day-header" onclick="toggleDay('day-sat')">
+    <div>
+      <h2>Sobota — Muzeum + Kolacja pożegnalna</h2>
+      <div class="day-meta">Muzeum · Zakupy · Orizontes</div>
+    </div>
+    <span class="arrow">▾</span>
+  </div>
+  <div class="day-content">
+    <div class="section-title">Rano</div>
+
+    <div class="item" onclick="toggle(this)">
+      <input type="checkbox">
+      <div class="item-body">
+        <div class="item-title">Metro do Muzeum Archeologicznego</div>
+        <div class="item-detail">
+          M2: <b>Neos Kosmos → Omonia</b><br>
+          Przesiadka M1 (zielona): <b>Omonia → Victoria</b><br>
+          ~20 min · 10 min pieszo od stacji Victoria<br>
+          <span class="badge badge-metro">€1,40/os.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" onclick="toggle(this)">
+      <input type="checkbox">
+      <div class="item-body">
+        <div class="item-title">Narodowe Muzeum Archeologiczne ⭐</div>
+        <div class="item-detail">
+          Otwarte od 09:00 · ~2h<br>
+          Maska Agamemnona, posągi, mozaiki<br>
+          <span class="badge badge-price">€12/os.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">Południe</div>
+
+    <div class="item" onclick="toggle(this)">
+      <input type="checkbox">
+      <div class="item-body">
+        <div class="item-title">Metro do Monastiraki</div>
+        <div class="item-detail">
+          M1: <b>Victoria → Omonia</b> → M2/M3: <b>Omonia → Monastiraki</b><br>
+          <span class="badge badge-metro">€1,40/os.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" onclick="toggle(this)">
+      <input type="checkbox">
+      <div class="item-body">
+        <div class="item-title">Lunch — Psiri lub Monastiraki</div>
+        <div class="item-detail">
+          <span class="badge badge-price">~€12–18/os.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" onclick="toggle(this)">
+      <input type="checkbox">
+      <div class="item-body">
+        <div class="item-title">Bazar Monastiraki + ul. Ermou</div>
+        <div class="item-detail">Pamiątki, produkty lokalne, zakupy<br>
+          <span class="badge badge-free">Bezpłatny</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">Wieczór — Kolacja pożegnalna</div>
+
+    <div class="item" onclick="toggle(this)">
+      <input type="checkbox">
+      <div class="item-body">
+        <div class="item-title">Kolacja — Orizontes 🌟</div>
+        <div class="item-detail">
+          📍 Szczyt wzgórza Likawitos · Widok na całe Ateny nocą<br>
+          Bolt do stacji kolejki, wjazd na górę<br>
+          <span class="badge badge-price">Kolejka €7/os.</span>
+          <span class="badge badge-price">Kolacja ~€45–60/os.</span>
+          <span class="badge badge-warn">Rezerwacja!</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRZED WYLOTEM -->
+<div class="day day-thu" id="day-todo">
+  <div class="day-header" onclick="toggleDay('day-todo')">
+    <div>
+      <h2>✅ Do zrobienia przed wylotem</h2>
+      <div class="day-meta">Rezerwacje i bilety</div>
+    </div>
+    <span class="arrow">▾</span>
+  </div>
+  <div class="day-content">
+    <div class="item" onclick="toggle(this)">
+      <input type="checkbox">
+      <div class="item-body">
+        <div class="item-title">Zarezerwuj stolik — Couleur Locale</div>
+        <div class="item-detail">Czwartek wieczór ~23:30 · przez Google lub Instagram</div>
+      </div>
+    </div>
+    <div class="item" onclick="toggle(this)">
+      <input type="checkbox">
+      <div class="item-body">
+        <div class="item-title">Zarezerwuj stolik — Strofi</div>
+        <div class="item-detail">Piątek wieczór · taras z widokiem na Akropol</div>
+      </div>
+    </div>
+    <div class="item" onclick="toggle(this)">
+      <input type="checkbox">
+      <div class="item-body">
+        <div class="item-title">Zarezerwuj stolik — Orizontes</div>
+        <div class="item-detail">Sobota wieczór · kolacja pożegnalna na Likawitos</div>
+      </div>
+    </div>
+    <div class="item" onclick="toggle(this)">
+      <input type="checkbox">
+      <div class="item-body">
+        <div class="item-title">Kup bilety na Akropol online</div>
+        <div class="item-detail">etickets.tap.gr · unikasz kolejki przy kasie<br>
+          <span class="badge badge-price">Unified Ticket €30/os.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BUDŻET -->
+<div class="day budget-header" id="day-budget">
+  <div class="day-header" onclick="toggleDay('day-budget')" style="background: linear-gradient(135deg, #43e97b, #38f9d7);">
+    <div>
+      <h2 style="color: #1a1a2e;">💶 Budżet — 2 osoby</h2>
+      <div class="day-meta" style="color: rgba(0,0,0,0.6);">Szacunkowe koszty</div>
+    </div>
+    <span class="arrow" style="color: #1a1a2e;">▾</span>
+  </div>
+  <div class="day-content">
+    <table class="budget-table">
+      <tr><td>Transfer lotnisko (×2)</td><td>€40</td></tr>
+      <tr><td>Karnet metro 5-dniowy (×2)</td><td>€18</td></tr>
+      <tr><td>Unified Ticket (×2)</td><td>€60</td></tr>
+      <tr><td>Muzeum Akropolu (×2)</td><td>€20</td></tr>
+      <tr><td>Muzeum Archeologiczne (×2)</td><td>€24</td></tr>
+      <tr><td>Kolejka Likawitos (×4 przejazdy)</td><td>€28</td></tr>
+      <tr><td>Transport lokalny (Bolt/metro)</td><td>~€20–30</td></tr>
+      <tr><td>Kolacje (3×, śr. €35–50/os.)</td><td>€210–300</td></tr>
+      <tr><td>Lunche + śniadania</td><td>€70–100</td></tr>
+      <tr class="budget-total"><td>ŁĄCZNIE</td><td>~€490–620</td></tr>
+    </table>
+  </div>
+</div>
+
+<button class="reset-btn" onclick="resetAll()">🔄 Resetuj wszystkie checkboxy</button>
+
+<script>
+  function toggle(item) {
+    const cb = item.querySelector('input[type="checkbox"]');
+    if (event.target !== cb) cb.checked = !cb.checked;
+    item.classList.toggle('checked', cb.checked);
+    saveState();
+    updateProgress();
+  }
+
+  function toggleDay(id) {
+    document.getElementById(id).classList.toggle('collapsed');
+  }
+
+  function saveState() {
+    const boxes = document.querySelectorAll('input[type="checkbox"]');
+    const state = Array.from(boxes).map(cb => cb.checked);
+    localStorage.setItem('ateny_plan', JSON.stringify(state));
+  }
+
+  function loadState() {
+    const saved = localStorage.getItem('ateny_plan');
+    if (!saved) return;
+    const state = JSON.parse(saved);
+    const boxes = document.querySelectorAll('input[type="checkbox"]');
+    boxes.forEach((cb, i) => {
+      if (state[i]) {
+        cb.checked = true;
+        cb.closest('.item').classList.add('checked');
+      }
+    });
+  }
+
+  function updateProgress() {
+    const boxes = document.querySelectorAll('input[type="checkbox"]');
+    const total = boxes.length;
+    const done = Array.from(boxes).filter(cb => cb.checked).length;
+    const pct = total ? Math.round(done / total * 100) : 0;
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressText').textContent = done + ' / ' + total + ' ukończonych';
+  }
+
+  function resetAll() {
+    if (!confirm('Zresetować wszystkie checkboxy?')) return;
+    document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+      cb.checked = false;
+      cb.closest('.item').classList.remove('checked');
+    });
+    localStorage.removeItem('ateny_plan');
+    updateProgress();
+  }
+
+  loadState();
+  updateProgress();
+</script>
+</body>
+</html>
