@@ -80,7 +80,6 @@
   .day-thu .day-header { background: linear-gradient(135deg, #667eea, #764ba2); }
   .day-fri .day-header { background: linear-gradient(135deg, #f093fb, #f5576c); }
   .day-sat .day-header { background: linear-gradient(135deg, #4facfe, #00f2fe); }
-  .budget-header .day-header { background: linear-gradient(135deg, #43e97b, #38f9d7); }
 
   .day-content { padding: 0 16px 8px; }
   .day.collapsed .day-content { display: none; }
@@ -140,6 +139,7 @@
     vertical-align: middle;
   }
   .badge-price { background: #fff3cd; color: #856404; }
+  .badge-bolt { background: #e8f5e9; color: #1b5e20; }
   .badge-metro { background: #cfe2ff; color: #084298; }
   .badge-free { background: #d1e7dd; color: #0a3622; }
   .badge-warn { background: #f8d7da; color: #842029; }
@@ -207,7 +207,7 @@
   <div class="day-header" onclick="toggleDay('day-thu')">
     <div>
       <h2>Czwartek — Transfer</h2>
-      <div class="day-meta">Przylot ~21:35 · Kolacja</div>
+      <div class="day-meta">Przylot ~21:35 · Kolacja romantyczna</div>
     </div>
     <span class="arrow">▾</span>
   </div>
@@ -221,7 +221,7 @@
         <div class="item-detail">
           M3 (niebieska): <b>Lotnisko → Syntagma</b> ~40 min<br>
           Przesiadka M2 (czerwona): <b>Syntagma → Neos Kosmos</b><br>
-          <span class="badge badge-price">€10/os.</span> bilet lotniskowy
+          <span class="badge badge-metro">€10/os.</span> bilet lotniskowy · tylko tu opłaca się metro
         </div>
       </div>
     </div>
@@ -243,7 +243,7 @@
         <div class="item-detail">
           📍 Normanou 3, Monastiraki · otwarte do 02:00<br>
           Taras z widokiem na podświetlony Akropol<br>
-          Metro: <b>Neos Kosmos → Syntagma → Monastiraki</b> ~15 min<br>
+          <span class="badge badge-bolt">🚗 Bolt ~€5–6, 10 min</span><br>
           <span class="badge badge-price">~€25–35 dla dwojga</span>
           <span class="badge badge-warn">Rezerwacja!</span>
         </div>
@@ -269,22 +269,11 @@
     <div class="item" onclick="toggle(this)">
       <input type="checkbox">
       <div class="item-body">
-        <div class="item-title">Metro na Akropol</div>
-        <div class="item-detail">
-          M2 (czerwona): <b>Neos Kosmos → Akropoli</b> · 2 przystanki ~10 min<br>
-          <span class="badge badge-metro">€1,40/os.</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="item" onclick="toggle(this)">
-      <input type="checkbox">
-      <div class="item-body">
         <div class="item-title">Akropol + Partenon ⭐</div>
         <div class="item-detail">
           Wejście od 08:00 · ~2h<br>
-          <span class="badge badge-price">Unified Ticket €30/os.</span>
-          obejmuje 8 stanowisk, ważny 5 dni
+          <span class="badge badge-bolt">🚗 Bolt z hotelu ~€4–5, 10 min</span><br>
+          <span class="badge badge-price">Unified Ticket €30/os.</span> obejmuje 8 stanowisk, ważny 5 dni
         </div>
       </div>
     </div>
@@ -331,9 +320,9 @@
       <div class="item-body">
         <div class="item-title">Agora Ateńska + Świątynia Hefajstosa</div>
         <div class="item-detail">
-          Metro: <b>Akropoli → Monastiraki</b> (M3, 1 przystanek) lub 15 min pieszo<br>
+          <span class="badge badge-bolt">🚗 Bolt z okolic Zeusa ~€3–4, 5 min</span>
+          lub 15 min pieszo<br>
           <span class="badge badge-free">Wliczone w Unified Ticket</span>
-          <span class="badge badge-metro">€1,40/os.</span>
         </div>
       </div>
     </div>
@@ -342,7 +331,8 @@
       <input type="checkbox">
       <div class="item-body">
         <div class="item-title">Spacer — Plaka + Monastiraki</div>
-        <div class="item-detail">Klimatyczne uliczki, sklepy z pamiątkami<br>
+        <div class="item-detail">
+          Klimatyczne uliczki, sklepy z pamiątkami<br>
           <span class="badge badge-free">Bezpłatny</span>
         </div>
       </div>
@@ -355,7 +345,7 @@
       <div class="item-body">
         <div class="item-title">Wzgórze Likawitos — zachód słońca 🌅</div>
         <div class="item-detail">
-          Bolt/taksówka pod kolejkę ~€5 od Monastiraki<br>
+          <span class="badge badge-bolt">🚗 Bolt z Monastiraki ~€6–7, 12 min</span><br>
           <span class="badge badge-price">Kolejka €7/os.</span> w obie strony
         </div>
       </div>
@@ -368,9 +358,19 @@
         <div class="item-detail">
           📍 Rovertou Galli 25, Koukaki<br>
           Taras z widokiem na Akropol nocą<br>
-          Metro: <b>Monastiraki → Akropoli</b> lub Bolt<br>
+          <span class="badge badge-bolt">🚗 Bolt z Likawitos ~€5–6, 10 min</span><br>
           <span class="badge badge-price">~€30–40/os.</span>
           <span class="badge badge-warn">Rezerwacja!</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" onclick="toggle(this)">
+      <input type="checkbox">
+      <div class="item-body">
+        <div class="item-title">Powrót do hotelu</div>
+        <div class="item-detail">
+          <span class="badge badge-bolt">🚗 Bolt ze Strofi ~€5–6, 10 min</span>
         </div>
       </div>
     </div>
@@ -392,23 +392,11 @@
     <div class="item" onclick="toggle(this)">
       <input type="checkbox">
       <div class="item-body">
-        <div class="item-title">Metro do Muzeum Archeologicznego</div>
-        <div class="item-detail">
-          M2: <b>Neos Kosmos → Omonia</b><br>
-          Przesiadka M1 (zielona): <b>Omonia → Victoria</b><br>
-          ~20 min · 10 min pieszo od stacji Victoria<br>
-          <span class="badge badge-metro">€1,40/os.</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="item" onclick="toggle(this)">
-      <input type="checkbox">
-      <div class="item-body">
         <div class="item-title">Narodowe Muzeum Archeologiczne ⭐</div>
         <div class="item-detail">
           Otwarte od 09:00 · ~2h<br>
           Maska Agamemnona, posągi, mozaiki<br>
+          <span class="badge badge-bolt">🚗 Bolt z hotelu ~€7–8, 15 min</span><br>
           <span class="badge badge-price">€12/os.</span>
         </div>
       </div>
@@ -419,19 +407,9 @@
     <div class="item" onclick="toggle(this)">
       <input type="checkbox">
       <div class="item-body">
-        <div class="item-title">Metro do Monastiraki</div>
-        <div class="item-detail">
-          M1: <b>Victoria → Omonia</b> → M2/M3: <b>Omonia → Monastiraki</b><br>
-          <span class="badge badge-metro">€1,40/os.</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="item" onclick="toggle(this)">
-      <input type="checkbox">
-      <div class="item-body">
         <div class="item-title">Lunch — Psiri lub Monastiraki</div>
         <div class="item-detail">
+          <span class="badge badge-bolt">🚗 Bolt z Muzeum ~€5–6, 10 min</span><br>
           <span class="badge badge-price">~€12–18/os.</span>
         </div>
       </div>
@@ -441,7 +419,8 @@
       <input type="checkbox">
       <div class="item-body">
         <div class="item-title">Bazar Monastiraki + ul. Ermou</div>
-        <div class="item-detail">Pamiątki, produkty lokalne, zakupy<br>
+        <div class="item-detail">
+          Pamiątki, produkty lokalne, zakupy<br>
           <span class="badge badge-free">Bezpłatny</span>
         </div>
       </div>
@@ -455,10 +434,21 @@
         <div class="item-title">Kolacja — Orizontes 🌟</div>
         <div class="item-detail">
           📍 Szczyt wzgórza Likawitos · Widok na całe Ateny nocą<br>
-          Bolt do stacji kolejki, wjazd na górę<br>
+          <span class="badge badge-bolt">🚗 Bolt z centrum ~€6–7, 12 min</span>
+          + kolejka na górę<br>
           <span class="badge badge-price">Kolejka €7/os.</span>
           <span class="badge badge-price">Kolacja ~€45–60/os.</span>
           <span class="badge badge-warn">Rezerwacja!</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" onclick="toggle(this)">
+      <input type="checkbox">
+      <div class="item-body">
+        <div class="item-title">Powrót do hotelu</div>
+        <div class="item-detail">
+          <span class="badge badge-bolt">🚗 Bolt z Likawitos ~€6–7, 12 min</span>
         </div>
       </div>
     </div>
@@ -500,16 +490,24 @@
       <input type="checkbox">
       <div class="item-body">
         <div class="item-title">Kup bilety na Akropol online</div>
-        <div class="item-detail">etickets.tap.gr · unikasz kolejki przy kasie<br>
+        <div class="item-detail">
+          etickets.tap.gr · unikasz kolejki przy kasie<br>
           <span class="badge badge-price">Unified Ticket €30/os.</span>
         </div>
+      </div>
+    </div>
+    <div class="item" onclick="toggle(this)">
+      <input type="checkbox">
+      <div class="item-body">
+        <div class="item-title">Zainstaluj aplikację Bolt</div>
+        <div class="item-detail">Główny transport po mieście · tańszy od taksówki</div>
       </div>
     </div>
   </div>
 </div>
 
 <!-- BUDŻET -->
-<div class="day budget-header" id="day-budget">
+<div class="day" id="day-budget">
   <div class="day-header" onclick="toggleDay('day-budget')" style="background: linear-gradient(135deg, #43e97b, #38f9d7);">
     <div>
       <h2 style="color: #1a1a2e;">💶 Budżet — 2 osoby</h2>
@@ -519,16 +517,15 @@
   </div>
   <div class="day-content">
     <table class="budget-table">
-      <tr><td>Transfer lotnisko (×2)</td><td>€40</td></tr>
-      <tr><td>Karnet metro 5-dniowy (×2)</td><td>€18</td></tr>
+      <tr><td>Transfer lotnisko metro (×2)</td><td>€20</td></tr>
       <tr><td>Unified Ticket (×2)</td><td>€60</td></tr>
       <tr><td>Muzeum Akropolu (×2)</td><td>€20</td></tr>
       <tr><td>Muzeum Archeologiczne (×2)</td><td>€24</td></tr>
       <tr><td>Kolejka Likawitos (×4 przejazdy)</td><td>€28</td></tr>
-      <tr><td>Transport lokalny (Bolt/metro)</td><td>~€20–30</td></tr>
+      <tr><td>Bolt — ok. 8 kursów po mieście</td><td>~€50–60</td></tr>
       <tr><td>Kolacje (3×, śr. €35–50/os.)</td><td>€210–300</td></tr>
       <tr><td>Lunche + śniadania</td><td>€70–100</td></tr>
-      <tr class="budget-total"><td>ŁĄCZNIE</td><td>~€490–620</td></tr>
+      <tr class="budget-total"><td>ŁĄCZNIE</td><td>~€482–612</td></tr>
     </table>
   </div>
 </div>
